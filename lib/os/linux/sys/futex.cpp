@@ -21,7 +21,7 @@
 
 using namespace rgl;
 
-long sys::futex_call(volatile void* addr, uint32_t val, futex_f flag, const timespec* timeout){
+RGL_SHARED long sys::futex_call(volatile void* addr, uint32_t val, futex_f flag, const timespec* timeout){
 	long ret;
 	register const timespec* __timeout __asm__("r10") = timeout;
 

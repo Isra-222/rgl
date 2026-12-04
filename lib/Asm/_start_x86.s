@@ -6,4 +6,5 @@ _start:
 
     movq %rsp, %rdi
 
-    call __rgl_start
+    call __rgl_start 
+.size _start, . - _start

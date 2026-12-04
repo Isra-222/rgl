@@ -18,7 +18,8 @@
 */
 #include "rgl/os/sys/mman.h"
 
-void* rgl::sys::mmap(void* addr, size_t length, prot p, map flags, 
+
+RGL_SHARED void* rgl::sys::mmap(void* addr, size_t length, prot p, map flags, 
 	int fd, off_t offset){
 	int64_t ret;
 
@@ -48,7 +49,7 @@ void* rgl::sys::mmap(void* addr, size_t length, prot p, map flags,
 	return reinterpret_cast<void*>(ret);
 }
 
-int rgl::sys::munmap(void* addr, size_t length){
+RGL_SHARED int rgl::sys::munmap(void* addr, size_t length){
 	int64_t ret;
 	__asm__ volatile (
 		"syscall"

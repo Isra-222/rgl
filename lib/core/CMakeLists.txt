@@ -1,3 +1,3 @@
-add_library(rglCore STATIC
+add_rgl_library(rglCore
 	error.cpp
 )

@@ -1,122 +1,174 @@
 cmake_minimum_required(VERSION 4.4.3)
 project(rgl CXX ASM) # Regular Library
 
-set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -Wno-unused-command-line-argument")
-
-set(rgl_flags
+# Esential flags
+set(rgl_comp_flags
     -fdiagnostics-color=always 
-    -Wextra 
-    -Wall 
-    -Werror
     -fno-rtti
     -fno-exceptions 
     -fno-stack-protector 
     -fno-unwind-tables 
     -fno-asynchronous-unwind-tables
-
     -Wno-nullability-completeness
-    
+
+    -nostdinc
+    -nostdinc++
+    -ffreestanding
 )
-set(rgl_link
 
+set(rgl_link_flags
+    -nostdlib
+    -nodefaultlibs
+    -T ${CMAKE_CURRENT_SOURCE_DIR}/lib/os/linux/linker.ld
 )
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    list(APPEND rgl_flags
-        -nostdinc
-        -nostdinc++
-        -ffreestanding
-    )
-    
-    list(APPEND rgl_link
-        -nostdlib
-        -nodefaultlibs
-        -T ${CMAKE_CURRENT_SOURCE_DIR}/lib/os/linux/linker.ld
-    )
+set(rcfg "${CMAKE_CURRENT_SOURCE_DIR}/includes/config/rgl.h")
 
-    set(rgl_link "${rgl_link}" PARENT_SCOPE)
-    set(rgl_flags "${rgl_flags}" PARENT_SCOPE)
-elseif(WIN32)
-    add_compile_definitions(RGL_NOT_OVERRIDE_GLOBAL_NEW)
+if (NOT EXISTS "${rcfg}")
+    message(STATUS "RGL: regular configure file is not generated. ... making it")
+    file(WRITE "${rcfg}" [=[
+#pragma once
+
+/*
+#ifndef RGL_NOT_OVERRIDE_GLOBAL_NEW
+    #define RGL_NOT_OVERRIDE_GLOBAL_NEW
+#endif
+*/
+
+#ifndef RGL_DEFAULT_STACK_SIZE
+    #define RGL_DEFAULT_STACK_SIZE 1048576 // 1MB
+#endif
+
+#ifndef RGL_MAX_THREAD_DESTRUCTORS
+    #define RGL_MAX_THREAD_DESTRUCTORS 64
+#endif
+
+#ifndef RGL_MAX_DESTRUCTORS
+    #define RGL_MAX_DESTRUCTORS 256
+#endif
+
+#ifndef RGL_START_POINT
+    #define RGL_START_POINT main
+#endif
+
+//#define RGL_START_POINT_NEED_ARGS
+
+#ifndef RGL_SHARED
+    #if defined(RGL_SHARED_BUILD)
+        #if defined(_WIN32) || defined(WIN32)
+            #define RGL_SHARED __declspec(dllexport)
+        #elif defined(__linux__)
+            #define RGL_SHARED __attribute__((visibility("default")))
+        #else
+            #define RGL_SHARED
+        #endif
+    #else
+        #define RGL_SHARED
+    #endif
+#endif
+    ]=])
 endif()
 
-add_compile_options(${rgl_flags})
+if(RGL_STATIC_FLAGS)
+    set(rgl_compile_rsp "${CMAKE_CURRENT_SOURCE_DIR}/includes/config/rgl_compile.rsp")
+    set(rgl_link_rsp    "${CMAKE_CURRENT_SOURCE_DIR}/includes/config/rgl_link.rsp")
 
-include_directories(rgl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+    if(NOT EXISTS "${rgl_compile_rsp}")
+        message(STATUS "RGL: regular compiler flags is not generated ... making it")
 
+        string(JOIN "\n" rgl_compile_rsp_content ${rgl_comp_flags})
+        file(WRITE "${rgl_compile_rsp}" "${rgl_compile_rsp_content}\n")
+    endif()
+
+    if(NOT EXISTS "${rgl_link_rsp}")
+        message(STATUS "RGL: regular linker flags is not generated ... making it")
+
+        string(JOIN "\n" rgl_link_rsp_content ${rgl_link_flags})
+        file(WRITE "${rgl_link_rsp}" "${rgl_link_rsp_content}\n")
+    endif()
+endif()
+
+message(STATUS "RGL: all configuration files in rule")
+
+
+# Configuration flags libraries
+list(APPEND rgl_comp_flags
+    -Wall
+    -Wextra
+)
+
+if(RGL_SHARED_BUILD)
+    message(FATAL_ERROR "RGL: RGL_SHARED_BUILD is not accepted yet. Use static build instead.")
+endif()
+
+set(rgl_lib_type STATIC)
+set(rgl_comp_def "")
+message(STATUS "RGL: Static rgl compilation on")
+
+if(RGL_DEBUG)
+    message(STATUS "RGL: Regular library in mode debug")
+    list(APPEND rgl_comp_flags
+        -g
+    )
+else()
+    message(STATUS "RGL: Regular library in mode relase")
+    list(APPEND rgl_comp_flags
+        -Werror
+        -O3
+    )
+endif()
+
+function(add_rgl_library target_name)
+    add_library(${target_name} STATIC ${ARGN})
+
+    target_compile_options(${target_name} PRIVATE 
+        ${rgl_comp_flags}         
+        -fvisibility=hidden
+        -fPIC
+    )
+    target_compile_definitions(${target_name} PRIVATE ${rgl_comp_def})
+    target_link_options(${target_name} PRIVATE  -nostdlib -nodefaultlibs)
+    target_include_directories(${target_name} PRIVATE
+        "$<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/includes>"
+    )
+endfunction()
+
+add_subdirectory(lib/nostd)
 add_subdirectory(lib/Asm)
 add_subdirectory(lib)
 
-set(rgl_obj STATIC
+set(rgl_obj
     $<TARGET_OBJECTS:rglCore> 
     $<TARGET_OBJECTS:rglIo> 
+    $<TARGET_OBJECTS:rglAsync>
     $<TARGET_OBJECTS:rglString>
-    $<TARGET_OBJECTS:rglExtra>
+    $<TARGET_OBJECTS:rglMath>
     $<TARGET_OBJECTS:rglOs>
     $<TARGET_OBJECTS:rglMem>
+    $<TARGET_OBJECTS:rglTime>
+
+    $<TARGET_OBJECTS:rglNostd>
+    $<TARGET_OBJECTS:rglAsm>
 )
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    list(APPEND rgl_obj
-        $<TARGET_OBJECTS:rglNostd>
-        $<TARGET_OBJECTS:rglAsm>
-    )
-endif()
 
-add_library(rgl STATIC ${rgl_obj})
-target_include_directories(rgl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_options(rgl PRIVATE ${rgl_link})
+add_library(rgl ${rgl_lib_type} ${rgl_obj})
 
-#rgl_add (Only use with the executable)
-function(rgl_add target_name)
-    set(source_files "")
-    set(libraries "")
+target_compile_options(rgl PRIVATE ${rgl_comp_flags})
+target_link_options(rgl PRIVATE ${rgl_link_flags})
 
-    foreach(arg ${ARGN})
-        if(arg MATCHES "\\.(cpp|c|cc|cxx|h|hpp|c\\+\\+)$")
-            list(APPEND source_files ${arg})
-        else()
-            list(APPEND libraries ${arg})
-        endif()
-    endforeach()
-
-    add_executable(${target_name} ${source_files})
-
-
-    if(DEFINED rgl_flags)
-        target_compile_options(${target_name} PRIVATE ${rgl_flags})
-    endif()
-
-    if(DEFINED rgl_link)
-        target_link_options(${target_name} PRIVATE ${rgl_link})
-    endif()
-
-    target_link_libraries(${target_name} PRIVATE rgl ${libraries})
-endfunction()
-
-#rgl_submodule (Add dependecies)
-function(rgl_submodule target_name)
-    set(source_files "")
-    set(libraries "")
-
-    foreach(arg ${ARGN})
-        if(arg MATCHES "\\.(cpp|c|cc|cxx|h|hpp|c\\+\\+)$")
-            list(APPEND source_files ${arg})
-        else()
-            list(APPEND libraries ${arg})
-        endif()
-    endforeach()
-
-    add_library(${target_name} STATIC ${source_files})
-
-    if(DEFINED rgl_flags)
-        target_compile_options(${target_name} PRIVATE ${rgl_flags})
-    endif()
-
-    target_link_libraries(${target_name} PRIVATE rgl ${libraries})
-endfunction()
+target_include_directories(rgl PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/includes>
+    $<INSTALL_INTERFACE:include>
+)
 
 if(RGL_BUILD_TESTS)
     message(STATUS "RGL: Tests/Benchmarks enabled (RGL_BUILD_TESTS=ON)")
-    rgl_add(rgl_test benchmark/main.cpp)
+    add_executable(rgl_benckmark benchmark/main.cpp)
+
+    target_link_libraries(rgl_benckmark PRIVATE rgl)
+
+    target_compile_options(rgl_benckmark PRIVATE ${rgl_comp_flags})
+    target_link_options(rgl_benckmark PRIVATE ${rgl_link_flags})
+
 endif()

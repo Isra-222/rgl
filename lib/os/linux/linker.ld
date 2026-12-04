@@ -33,8 +33,7 @@ SECTIONS
     } :text
 
     .data : {
-        *(.data)
-        *(.data.*)
+        *(.data .data.*)
     } :data
 
     .tdata : {

@@ -1,0 +1,139 @@
+/*
+ * Regular Library (rgl)
+ * Copyright (C) 2026 [Isra-222]
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 2.1 of the License, or (at your option) any later version.
+
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, see
+ * <https://www.gnu.org/licenses/>.
+*/
+
+//thread
+#pragma once
+
+#include "rgl/os/pthread.h"
+#include "rgl/os/sched.h"
+
+#include "rgl/core/error.h"
+#include "rgl/core/utility/tuple.h"
+#include "rgl/core/types.h"
+#include "rgl/time/anemo.h"
+
+#include "config/rgl.h"
+
+namespace rgl {
+    class RGL_SHARED thread {
+        sys::pthread_t handle_;
+        bool joined_;
+
+        struct thread_state_base {
+            virtual ~thread_state_base() = default;
+            virtual void run() = 0;
+        };
+
+        template <typename F, typename... Args>
+        struct thread_state : public thread_state_base {
+            typename decay<F>::type func;
+            tuple<typename decay<Args>::type...> args;
+
+            template<typename F_, typename... Args_>
+            thread_state(F_&& f, Args_&&... a) 
+            : func(move(f)), args(move(a)...) {}
+
+                void run() override { apply(move(func), move(args)); }
+        };
+
+        static void* thread_routine(void* arg) {
+            auto* state = static_cast<thread_state_base*>(arg);
+            state->run();
+            delete state;
+            return nullptr;
+        }
+
+        void start_thread(thread_state_base* state);
+    public:
+        thread(const thread&) = delete;
+        thread& operator=(const thread&) = delete;
+
+        thread(thread&& other) noexcept
+            : handle_(other.handle_), joined_(other.joined_) {
+            other.handle_ = 0;
+            other.joined_ = false;
+        }
+
+        thread& operator=(thread&& other) noexcept {
+            if (this != &other) {
+                if (joinable()) abort();
+
+                handle_ = other.handle_;
+                joined_ = other.joined_;
+                other.handle_ = 0;
+                other.joined_ = false;
+            }
+            return *this;
+        }
+
+        ~thread() {
+            if (joinable()) abort();
+        }
+
+        thread() noexcept : handle_(nullptr), joined_(false) {}
+
+        template<typename F, typename... Args>
+        explicit thread(F&& f, Args&&... args) : handle_(nullptr), joined_(false) {
+            using state_type = thread_state<decay_t<F>, decay_t<Args>...>;
+            auto* state = new state_type(
+                forward<F>(f), 
+                forward<Args>(args)...
+            );
+            start_thread(state);
+        }
+
+        bool joinable() const noexcept { return handle_ != nullptr; }
+
+        void join();
+        void detach();
+
+        sys::pthread_t native_handle() noexcept { return handle_;}
+        
+        void swap(thread& other) noexcept{
+            rgl::swap(handle_, other.handle_);
+            rgl::swap(joined_, other.joined_);
+        }
+    };
+
+	namespace this_thread {
+        RGL_SHARED void sleep(long long ns);
+        RGL_SHARED void yield();
+        RGL_SHARED uint64_t get_id();
+
+
+        template<typename Rep, typename Period>
+        void sleep_for(const anemo::Duration<Rep, Period>& d) noexcept {
+            auto ns = anemo::duration_cast<anemo::nanoseconds>(d);
+            
+            sleep_ns(ns.count());
+
+        }
+
+        template<typename Clock, typename Duration>
+        void sleep_until(const anemo::time_point<Clock, Duration>& t) noexcept {
+            auto now = Clock::now();
+
+            auto delta = t - now;
+
+            if (delta.count() > 0) {
+                sleep_for(delta);
+            }
+        }
+    }
+}

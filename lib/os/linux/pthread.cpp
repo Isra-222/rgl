@@ -154,3 +154,17 @@ void sys::pthread_exit(void* retval){
 
     sys::exit(0);
 }
+
+int64_t sys::nanosleep(const rgl::sys::timespec* duration, rgl::sys::timespec* rem){
+    int64_t ret;
+    __asm__ volatile (
+      "syscall"
+      : "=a" (ret)
+      : "a" (35), // __NR_nanosleep
+        "D"(duration),
+        "S" (rem)
+      : "rcx", "r11", "memory"
+    );
+
+    return ret;
+}

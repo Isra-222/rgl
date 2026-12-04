@@ -20,7 +20,7 @@
 
 using namespace rgl;
 
-[[noreturn]] 
+[[noreturn]] RGL_SHARED
 void sys::exit_group(int status){
     register int __status __asm__("rdi") = status;
 
@@ -33,7 +33,7 @@ void sys::exit_group(int status){
     );
     __builtin_unreachable();
 }
-[[noreturn]] 
+[[noreturn]] RGL_SHARED
 void sys::exit(int status){
     register int __status __asm__("rdi") = status;
 
@@ -46,7 +46,8 @@ void sys::exit(int status){
     );
     __builtin_unreachable();
 }
-int sys::tgkill(int tgid, int tid, int sig){
+
+RGL_SHARED int sys::tgkill(int tgid, int tid, int sig){
     long ret;
     register int __tgid __asm__("rdi") = tgid;  
     register int __tid __asm__("rsi") = tid;  

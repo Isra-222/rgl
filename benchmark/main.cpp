@@ -18,7 +18,7 @@
 #include "rgl/containers/smallVector.h"
 #include "rgl/containers/map.h"
 #include "rgl/string/string.h"
-#include "rgl/io/iostream.h"
+#include "rgl/io/stream.h"
 #include "rgl/io/ofstream.h"
 #include "rgl/math/random.h"
 #include "rgl/async/mutex.h"
@@ -199,7 +199,7 @@ int test_string_switch(rgl::string_view value){
     .Default(0);
 }
 
-int main(int, char**) {
+int main(void) {
     rgl::string noc("XD", 3);
     print_license_header();
     auto start = rgl::anemo::steady_clock::now();

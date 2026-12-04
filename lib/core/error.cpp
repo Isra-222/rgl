@@ -19,7 +19,7 @@
 
 //error.cpp
 #include "rgl/core/error.h"
-#include "rgl/io/iostream.h"
+#include "rgl/io/stream.h"
 #include "rgl/os/sys/process.h"
 
 #if defined(_WIN32)
@@ -27,7 +27,7 @@
 #endif
 
 namespace rgl {
-    [[noreturn]] void abort() noexcept {
+    [[noreturn]] RGL_SHARED void abort(){
         #if defined(__linux__)
             sys::exit(-1);
         #elif defined(_WIN32)
@@ -35,7 +35,7 @@ namespace rgl {
         #endif
         __builtin_unreachable();
     }
-    [[noreturn]] inline void unreachable() noexcept {
+    [[noreturn]] RGL_SHARED void unreachable(){
 	    #if defined(__GNUC__) || defined(__clang__)
 	        __builtin_unreachable();
 	    #elif defined(_MSC_VER)
@@ -43,7 +43,7 @@ namespace rgl {
 	    #endif
 	}
 
-	[[noreturn]] void panic_impl(const char* message, source_location loc) noexcept{
+	[[noreturn]] RGL_SHARED void panic_impl(const char* message, source_location loc){
 		err << "Panic at " << loc.file << ":" << loc.line 
         << " in function " << loc.function << "\n"
         << "Message: " << message << endl;

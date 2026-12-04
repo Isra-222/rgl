@@ -20,6 +20,7 @@
 #include "rgl/memory/new.h"
 #include "rgl/memory/rmalloc.h"
 #include "rgl/os/internal/thread_control_block.h"
+#include "rgl/core/error.h"
 
 extern "C" {
     extern char __tdata_start[];
@@ -49,6 +50,7 @@ namespace rgl::internal {
         rgl::memset(tls_block + (__tdata_end - __tdata_start), 0, __tbss_end - __tdata_end);
 
         tcb->raw_tls_allocation = raw_memory;
+        tcb->tls_base = tls_block;
 
         return tcb;
     }
@@ -73,10 +75,28 @@ namespace rgl::internal {
         rgl::memcpy(tls_block, __tdata_start, __tdata_end - __tdata_start);
         rgl::memset(tls_block + (__tdata_end - __tdata_start), 0, __tbss_end - __tdata_end);
         main_tcb->raw_tls_allocation = raw_memory;
+        main_tcb->tls_base = tls_block;
 
 
         new (&main_tcb->my_cache) rgl::internal::thread_cache(0);
 
         return main_tcb;
+    }
+
+    struct tls_index {
+        unsigned long int* ti_moudule;
+        unsigned long int* ti_offset;
+    };
+}
+
+extern "C" {
+    void* __tls_get_addr(rgl::internal::tls_index* ti) {
+        if(!ti) return nullptr;
+
+        auto* tcb = rgl::internal::get_control_block();
+
+        assert(tcb);
+
+        return tcb->tls_base;
     }
 }

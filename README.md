@@ -1,227 +1,67 @@
 # RGL - Regular Library
 
+RGL (Regular Library) is a freestanding C++ library without `std`, designed as a lightweight, fast-compiling alternative to the standard library that is easy to read and audit, with a focus on explicit control and high performance. Built for developers working on performance-critical systems.
 
-<img src="assets/logo.png" alt="Regular Library Logo" width="1000" height="600"/>
+
+## Installation
+
+### Requirements
+- Clang/GCC 20 or higher
+- CMake
 
 
-__A Minimalist, High-Performance C++ Library__
-
-RGL (Regular Library) is a lightweight C++ library designed to operate independently of the C++ Standard Library. Built from the ground up, it provides essential containers, algorithms, and utilities while maintaining a minimal footprint, predictable performance, and complete transparency.
-
----
-
-## Philosophy
-
-RGL was created with a clear philosophy: to deliver a library that is not only free and open-source but also __approachable, customizable, and user-friendly__.
-
-We believe developers should have full control over their tools. Unlike the opaque implementations of the Standard Library—where internal mechanics often remain hidden behind layers of abstraction—RGL prioritizes simplicity, readability, and understandability. Every component is designed to be easily inspectable, modifiable, and adaptable to specific project requirements.
-
----
-
-## Why Choose RGL?
-
-* The C++ Standard Library is powerful, but it comes with trade-offs:
-
-* Over-Abstraction: Many implementations, such as std::vector<bool>, introduce surprising behavior and non-intuitive memory layouts.
-
-* Complex Templates: Codebases often become cluttered with deeply nested, unreadable template metaprogramming.
-
-* Black Box Design: Internal implementation details are frequently hidden, making debugging and customization difficult.
-
-__RGL addresses these issues by offering:__
-
-* Equal Abstraction Level: RGL provides functionality comparable to the Standard Library but without unnecessary complexity.
-
-* Performance Without Sacrifice: Achieves high performance while maintaining full control over memory allocation and algorithm implementation.
-
-* Transparency: All code is written to be readable, debuggable, and easily modifiable.
-
-* Minimal Footprint: Lightweight and dependency-free, ideal for resource-constrained environments and embedded systems.
-
----
-
-## Getting Started
-
-__Building the Library__
-
-Clone the repository and build RGL using CMake:
-
+### Steps
 ```bash
-
-git clone https://github.com/Isra-222/rgl.git
+git clone [https://github.com/Isra-222/rgl](https://github.com/Isra-222/rgl)
 cd rgl
 
 cmake -B build
 cmake --build build
+
 ```
 
-The build process generates a static library (librgl.a) and the necessary header files.
+This process generates `librgl.a` in `build/` and the required configuration headers in `includes/config`.
 
----
-
-## Usage Example
-
-Here's a minimal example to get you started with RGL:
-
-```cpp
-
-#include "rgl/io/iostream.h"
-
-int main(void) {
-    rgl::out << "What's up, World!" << rgl::endl;
-    return 0;
-}
-```
-
-### Compiling Your Application
-
-Link against the RGL library and include the appropriate header paths:
-bash
+## Usage
 
 ```bash
-clang++ yourCode.cpp build/librgl.a -I. -o hello_world
-./hello_world
+clang++ @includes/config/rgl_compile.rsp @includes/config/rgl_link.rsp -Iincludes/ example.cpp build/librgl.a -o example
+
+.example
+
 ```
 
-## Feature Overview
+Basic example
 
-RGL provides a comprehensive set of modules designed for modern C++ development:
+```cpp
+#include "rgl/io/iostream.h"
+#include "rgl/containers/smallVector.h"
 
-__Containers__
+int main() {
+    rgl::smallVector<int, 4> nums;
+    nums.push_back(10);
+    nums.push_back(20);
+    nums.push_back(30);
 
-* rgl::vector: Dynamic array with custom allocator support
+    rgl::out << "Elements in local buffer: " << nums.size()
+             << ", first: " << nums[0] << rgl::endl;
+    return 0;
+}
 
-* rgl::array: Fixed-size array
-
-* rgl::smallVector: Optimized small-size vector with stack allocation
-
-* rgl::map: Associative container
-
-__Memory Management__
-
-* Linear Allocator: Sequential allocation with fast reset
-
-* Pool Allocator: Fixed-size object pooling
-
-* Stack Allocator: LIFO allocation strategy
-
-__Algorithms__
-
-* Search: find, binary_search
-
-* Sorting: sort with customizable comparison
-
-* Sequence Operations: rotate, reverse, shuffle
-
-* Utility: min, max, swap
-
-__Concurrency__
-
-* rgl::thread: Platform-agnostic thread management
-
-* rgl::atomic: Atomic operations
-
-* rgl::mutex: Mutex synchronization
-
-* rgl::condition_variable: Thread coordination
-
-__Mathematics__
-
-* Trigonometric Functions: sin, cos, tan, etc.
-
-* Random Generation: Integer and floating-point random numbers
-
-* Statistical Utilities: Min, max, and average operations
-
-__Input/Output__
-
-* rgl::out: Standard output stream
-
-* rgl::ofstream: File output stream
-
-__Time Management__
-
-* High-Resolution Timing: rgl::anemo chrono functionality
-
-* Duration Conversions: Microsecond, millisecond, and second precision
-
----
-
-### Version
-
-Current Version: 0.4-alpha
-
-_Note: This is an alpha release. Features are subject to change, and the API may evolve based on community feedback and testing._
-
----
-
-## Roadmap
-
-* Full algorithm coverage (sorting, searching, partitioning)
-
-* Smart pointers (unique_ptr, shared_ptr)
-
-* String manipulation utilities
-
-* File system operations
-
-* Networking support
-
-* Benchmarking suite
-
----
-
-## Contributing
-
-Contributions are welcome! Whether you're reporting bugs, suggesting improvements, or submitting pull requests, please ensure:
-
-* Code adheres to the existing style and conventions.
-
-* New features include appropriate tests.
-
-* Documentation is updated accordingly.
-
-For major changes, please open an issue first to discuss what you would like to change.
-
----
-
-## License
-
-__LGPLv3 (GNU Lesser General Public License, Version 3)__
-
-RGL is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-
-This library is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the LGPLv3 for more details.
-
-__Key Terms:__
-
-* You may use RGL in proprietary projects.
-
-* Modifications to RGL must be released under LGPLv3.
-
-* You must provide attribution and include the license notice.
-
----
-
-## Contact & Community
-
-* GitHub: https://github.com/Isra-222/rgl
-
----
+```
 
 ## Acknowledgments
 
-RGL is developed with a focus on simplicity, performance, and transparency—inspired by the belief that library code should be both powerful and understandable.
+**Random module by**: Ryo Suzuki [reputeless@gmail.com](https://www.google.com/search?q=mailto%3Areputeless%40gmail.com) for *Xoshiro PRNG*
 
-##  Attribution
+repo: [https://github.com/Reputeless/Xoshiro-cpp.git](https://github.com/Reputeless/Xoshiro-cpp.git)
 
-__Random module by__: Ryo Suzuki <reputeless@gmail.com> for _Xoshiro PRNG_  
-repo: https://github.com/Reputeless/Xoshiro-cpp.git
+**Distribution module by**: Daniel Lemire [https://github.com/lemire](https://github.com/lemire)
+repo: [https://github.com/lemire/fastrange](https://github.com/lemire/fastrange)
 
-__Distribution module by__: Daniel Lemire <https://github.com/lemire>
-repo: https://github.com/lemire/fastrange
+**Hash module by**:  Nicolas De Carli [https://github.com/Nicoshev](https://github.com/Nicoshev)
+repo: [https://github.com/Nicoshev/rapidhash](https://github.com/Nicoshev/rapidhash)
 
-__Hash module by__:  Nicolas De Carli <https://github.com/Nicoshev>
-repo: <https://github.com/Nicoshev/rapidhash>
+## License
 
----
+This library is licensed under `LGPLv.2`; see the `LICENSE.txt` file for more details.

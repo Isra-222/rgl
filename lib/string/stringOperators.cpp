@@ -92,43 +92,43 @@ bool string::operator==(const char* str) const {
 
 
 
-string operator+(const string& lhs, const string& rhs) {
+RGL_SHARED string operator+(const string& lhs, const string& rhs) {
     string result = lhs;
     result += rhs;
     return result;
 }
 
-string operator+(const string& lhs, const char* rhs) {
+RGL_SHARED string operator+(const string& lhs, const char* rhs) {
     string result = lhs;
     result += rhs;
     return result;
 }
 
-string operator+(const char* lhs, const string& rhs) {
+RGL_SHARED string operator+(const char* lhs, const string& rhs) {
     string result(lhs);
     result += rhs;
     return result;
 }
 
-string operator+(const string& lhs, char rhs) {
+RGL_SHARED string operator+(const string& lhs, char rhs) {
     string result = lhs;
     result += rhs;
     return result;
 }
 
-string operator+(char lhs, const string& rhs) {
+RGL_SHARED string operator+(char lhs, const string& rhs) {
     string result(1, lhs);
     result += rhs;
     return result;
 }
 
-string operator+(const string& lhs, rgl::string_view rhs) {
+RGL_SHARED string operator+(const string& lhs, rgl::string_view rhs) {
     string result = lhs;
     result += rhs;
     return result;
 }
 
-string operator+(rgl::string_view lhs, const string& rhs) {
+RGL_SHARED string operator+(rgl::string_view lhs, const string& rhs) {
     string result;
     result.reserve(lhs.size() + rhs.size());
     result.append(lhs.data(), lhs.size());
@@ -136,7 +136,7 @@ string operator+(rgl::string_view lhs, const string& rhs) {
     return result;
 }
 
-string operator+(rgl::string_view lhs, rgl::string_view rhs) {
+RGL_SHARED string operator+(rgl::string_view lhs, rgl::string_view rhs) {
     string result;
     result.reserve(lhs.size() + rhs.size());
     result.append(lhs.data(), lhs.size());

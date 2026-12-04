@@ -122,7 +122,7 @@ bool ifstream::is_open() const {
     return data_ptr != nullptr && data_ptr != sys::MAP_FAILED; 
 }
 
-bool getline(rgl::ifstream& stream, rgl::string& line) {
+RGL_SHARED bool getline(rgl::ifstream& stream, rgl::string& line) {
     if (stream.isAtEnd()) return false;
     
     line.clear();

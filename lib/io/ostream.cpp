@@ -33,7 +33,8 @@ ostream::~ostream() {
 }
 void ostream::buffer_char(char c) {
     if (pos >= BUFFER_SIZE) flush_buffer();
-    buffer[pos++] = c;
+    
+    if(pos < BUFFER_SIZE) buffer[pos++] = c;
 }
 void ostream::_write(const char* str, size_t len) {
     for (size_t i = 0; i < len; ++i) {

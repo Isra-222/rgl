@@ -21,8 +21,7 @@
 #include "rgl/os/internal/thread_control_block.h"
 
 extern "C" {
-
-	void* __dso_handle = nullptr;
+    void* __dso_handle = nullptr;
 
 	int __cxa_guard_acquire(long* guard) { return !(*guard); }
 	void __cxa_guard_release(long* guard) { *guard = 1; }

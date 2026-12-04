@@ -21,7 +21,7 @@
 
 using namespace rgl;
 
-long sys::clock_nanosleep(const timespec* req, const timespec* rem){
+RGL_SHARED long sys::clock_nanosleep(const timespec* req, const timespec* rem){
 	long ret;
 
 	register const timespec* __req __asm__("rdi") = req;
@@ -38,7 +38,7 @@ long sys::clock_nanosleep(const timespec* req, const timespec* rem){
 
 	return ret;
 }
-long sys::clone(clone_f flags, void* stack, pid_t* parent_tid, pid_t* child_tid, unsigned long tls){
+RGL_SHARED long sys::clone(clone_f flags, void* stack, pid_t* parent_tid, pid_t* child_tid, unsigned long tls){
 	long ret;
 
 	register clone_f     __flags      __asm__("rdi") = flags;
@@ -62,7 +62,7 @@ long sys::clone(clone_f flags, void* stack, pid_t* parent_tid, pid_t* child_tid,
 	return ret;
 }
 
-long sys::clone3(const clone_args* cl_args, size_t size){
+RGL_SHARED long sys::clone3(const clone_args* cl_args, size_t size){
     long ret;
 
     __asm__ volatile (
@@ -77,7 +77,7 @@ long sys::clone3(const clone_args* cl_args, size_t size){
     return ret;
 }
 
-long sys::arch_prctl(int code, unsigned long addr){
+RGL_SHARED long sys::arch_prctl(int code, unsigned long addr){
     long ret;
     __asm__ volatile (
         "syscall"
@@ -89,7 +89,7 @@ long sys::arch_prctl(int code, unsigned long addr){
     );
     return ret;
 }
-long sys::gettid(void) {
+RGL_SHARED long sys::gettid(void) {
     long ret;
     __asm__ volatile (
         "syscall"

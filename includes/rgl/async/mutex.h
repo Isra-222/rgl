@@ -1,0 +1,98 @@
+/*
+ * Regular Library (rgl)
+ * Copyright (C) 2026 [Isra-222]
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 2.1 of the License, or (at your option) any later version.
+
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, see
+ * <https://www.gnu.org/licenses/>.
+*/
+
+//mutex
+#pragma once
+
+#include "rgl/os/mutex.h"
+#include "rgl/time/anemo.h"
+#include "config/rgl.h"
+
+namespace rgl {
+    class RGL_SHARED mutex final{
+        sys::pthread_mutex_t mutex_;
+    public:
+        //pthread_mutex_init(&mutex_, nullptr);
+        mutex() : mutex_(sys::mutex_kind::normal) {}
+        mutex(sys::mutex_kind kind) : mutex_(kind) {}
+
+        ~mutex();
+
+        mutex(const mutex&) = delete;
+        mutex& operator=(const mutex&) = delete;
+
+        void trylock();
+        void lock();
+        void unlock();
+
+        sys::pthread_mutex_t* native_handle() { return &mutex_; }
+    };
+
+    class RGL_SHARED condition_variable final {
+        sys::pthread_cond_t cond_;
+
+        int timedwait_ns(mutex& m, long long abs_ns);
+    public:
+        enum class CvStatus {
+            no_timeout,
+            timeout
+        };
+
+        //pthread_cond_init(&cond_, nullptr);
+        condition_variable() = default;
+        ~condition_variable();
+
+        condition_variable(const condition_variable&) = delete;
+        condition_variable& operator=(const condition_variable&) = delete;
+
+        void notify_one();
+        void notify_all();
+
+        template<typename Predicate>
+        void wait(mutex& m, Predicate pred) { while(!pred()) pthread_cond_wait(&cond_, m.native_handle()); }
+        
+        template<typename Rep, typename Period>
+        CvStatus wait_for(mutex& m, const anemo::Duration<Rep, Period>& rel_time) {
+            auto abs_time = anemo::to_abstime(rel_time);
+            
+            int res = sys::pthread_cond_timedwait(&cond_, m.native_handle(), &abs_time);
+            return (res == anemo::ETIMEDOUT) ? CvStatus::timeout : CvStatus::no_timeout;
+        }
+
+        template<typename Rep, typename Period>
+        int wait_for(mutex& m, const anemo::Duration<Rep, Period>& rel_time) {
+            sys::timespec abstime = anemo::to_abstime_from_now(rel_time);
+
+            return pthread_cond_timedwait(&cond_, m.native_handle(), &abstime);
+        }
+
+        template<typename Clock, typename Duration>
+        int wait_until(mutex& m, const anemo::time_point<Clock, Duration>& timeout_time) {
+            auto sys_tp = anemo::duration_cast<anemo::system_clock::duration>(timeout_time.time_since_epoch());
+            anemo::system_clock::time_point tp_sys(sys_tp);
+            
+            sys::timespec abstime = anemo::to_abstime(tp_sys);
+            return pthread_cond_timedwait(&cond_, m.native_handle(), &abstime);
+        }
+
+        
+        sys::pthread_cond_t* native_handle() noexcept { return &cond_; }
+    };
+
+} // namespace rgl

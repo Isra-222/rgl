@@ -21,7 +21,7 @@
 #include "rgl/os/internal/thread_control_block.h"
 #include "rgl/os/sys/thread.h"
 
-#include "rgl/extra/rgl_config.h"
+#include "config/rgl.h"
 
 #ifndef ARCH_SET_FS
     #define ARCH_SET_FS 0x1002

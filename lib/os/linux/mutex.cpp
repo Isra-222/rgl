@@ -22,7 +22,7 @@
 #include "rgl/os/sys/time.h"
 
 #include "rgl/os/pthread.h"
-#include "rgl/extra/pass.h"
+#include "rgl/async/pass.h"
 
 #include "rgl/core/limits.h"
 
