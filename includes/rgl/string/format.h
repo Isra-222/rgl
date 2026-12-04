@@ -203,7 +203,7 @@ namespace rgl {
             if (neg) *--p = '-';
             return string(p);
         }
-    }//namespace
+    }//namespace detail
 
     // (16-bit)
     inline int16_t to_int16(const char* str, size_t len) { return detail::to_signed<int16_t>(str, len); }
@@ -270,4 +270,51 @@ namespace rgl {
     inline string to_string(bool b){ return b? string("true") : string("false"); }
     template<typename T>
     string to_string(T* ptr){ return ptr? to_string(*ptr) : string("nullptr"); }
+
+    namespace detail {
+        template<typename... Args>
+        string format_impl(char identifier, string_view fmt, Args&&... args){
+            string result;
+            size_t fmt_size = fmt.size();
+            
+            string arg_array[] = { to_string(forward<Args>(args))... };
+            size_t arg_count = sizeof...(args);
+            size_t arg_index = 0;
+
+            size_t total_len = fmt.size();
+            for(size_t i = 0; i < arg_count; ++i) {
+                total_len += arg_array[i].length();
+            }
+
+            result.reserve(total_len);
+            
+            for(size_t i = 0; i < fmt_size; ++i){
+                if(fmt[i] == identifier){
+                    if (i + 1 < fmt_size && fmt[i + 1] == identifier) {
+                        result += identifier;
+                        i++;
+                    }
+
+                    if(arg_index < arg_count){
+                        result += arg_array[arg_index++];
+                    } else {
+                        result += identifier;
+                    }
+                } else {
+                    result += fmt[i];
+                }
+            }
+
+            return result;
+        }
+    }//namespace detail
+
+    template<typename... Args>
+    inline string format(string_view fmt, Args&&... args){
+        return detail::format_impl('%', fmt, forward<Args>(args)...);
+    }
+    template<typename... Args>
+    inline string format(char identifier, string_view fmt, Args&&... args){
+        return detail::format_impl(identifier, fmt, forward<Args>(args)...);
+    }
 }//namespace rgl

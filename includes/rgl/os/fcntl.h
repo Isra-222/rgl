@@ -23,25 +23,36 @@
 #include "rgl/os/unistd.h"
 
 namespace rgl::sys{
-	enum class file_f : int {
-		rdonly      = 00,
-        wronly      = 01,
-        rdwr        = 02,
-        creat       = 0100,
-        excl        = 0200,
-        noctty      = 0400,
-        trunc       = 01000,
-        append      = 02000,
-        nonblock    = 04000,
-        sync        = 04010000,
-        directory   = 0200000,
-        nofollow    = 0400000,
-        cloexec     = 02000000
-	};
-	inline constexpr file_f operator|(file_f a, file_f b) noexcept { return static_cast<file_f>(static_cast<int>(a) | static_cast<int>(b)); }
-	inline constexpr file_f operator&(file_f a, file_f b) noexcept { return static_cast<file_f>(static_cast<int>(a) & static_cast<int>(b)); }
+    enum class file_f : int {
+        rdonly      = 0,
+        wronly      = (1 << 0),
+        rdwr        = (1 << 1),
+        creat       = (1 << 6),  // O_CREAT 
+        excl        = (1 << 7),  // O_EXCL
+        noctty      = (1 << 8),  // O_NOCTTY
+        trunc       = (1 << 9),  // O_TRUNC
+        append      = (1 << 10), // O_APPEND
+        nonblock    = (1 << 11), // O_NONBLOCK / O_NDELAY
+        dsync       = (1 << 12), // O_DSYNC
+        fasync      = (1 << 13), // FASYNC
+        direct      = (1 << 14), // O_DIRECT
+        largefile   = (1 << 15), // O_LARGEFILE
+        directory   = (1 << 16), // O_DIRECTORY
+        nofollow    = (1 << 17), // O_NOFOLLOW
+        noatime     = (1 << 18), // O_NOATIME
+        cloexec     = (1 << 19), // O_CLOEXEC
+        sync        = ((1 << 20) | (1 << 12)), // O_SYNC (__O_SYNC | O_DSYNC)
+        path        = (1 << 21), // O_PATH
+        tmpfile     = ((1 << 22) | (1 << 16)), // O_TMPFILE (__O_TMPFILE | O_DIRECTORY)
+        emptypath   = (1 << 26)  // O_EMPTYPATH
+    };
+    inline constexpr file_f operator|(file_f a, file_f b) noexcept { return static_cast<file_f>(static_cast<int>(a) | static_cast<int>(b)); }
+    inline constexpr file_f& operator|=(file_f& a, file_f b) noexcept { a = a | b; return a; }
 
-	enum class file_perm : int {
+    inline constexpr file_f operator&(file_f a, file_f b) noexcept { return static_cast<file_f>(static_cast<int>(a) & static_cast<int>(b)); }
+    inline constexpr file_f& operator&=(file_f& a, file_f b) noexcept { a = a & b; return a; }
+
+    enum class file_perm : int {
         none        = 0,   
         owner_read  = 0400,
         owner_write = 0200,
@@ -61,11 +72,13 @@ namespace rgl::sys{
     };
     inline constexpr file_perm operator|(file_perm a, file_perm b) noexcept 
     { return static_cast<file_perm>(static_cast<int>(a) | static_cast<int>(b)); }
+    inline constexpr file_perm& operator|=(file_perm& a, file_perm b) noexcept { a = a | b; return a; }
     
     inline constexpr file_perm operator&(file_perm a, file_perm b) noexcept 
     { return static_cast<file_perm>(static_cast<int>(a) & static_cast<int>(b)); }
+    inline constexpr file_perm& operator&=(file_perm& a, file_perm b) noexcept { a = a & b; return a; }
 
-	file_descriptor open(const char* filename, file_f flags, file_perm mode = file_perm::defaults);
+    file_descriptor open(const char* filename, file_f flags, file_perm mode = file_perm::none);
 
 }// namespace rgl::sys
 

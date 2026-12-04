@@ -23,9 +23,10 @@ set(rgl_link_flags
 )
 
 set(rcfg "${CMAKE_CURRENT_SOURCE_DIR}/includes/config/rgl.h")
+set(riocfg "${CMAKE_CURRENT_SOURCE_DIR}/includes/config/ioctl.h")
 
 if (NOT EXISTS "${rcfg}")
-    message(STATUS "RGL: regular configure file is not generated. ... making it")
+    message(STATUS "RGL: regular configure file is not generated. -- making it")
     file(WRITE "${rcfg}" [=[
 #pragma once
 
@@ -68,6 +69,38 @@ if (NOT EXISTS "${rcfg}")
 #endif
     ]=])
 endif()
+
+if(NOT EXISTS "${riocfg}")
+    message(STATUS "RGL: regular ioctl configure file is not generated -- making it")
+    file(WRITE "${riocfg}" [=[
+// ioctl.h - Configuration file
+// 
+// Use this file to define custom ioctl requests.
+// - IOCTL_REQUEST(name) -> Expands to: static ioctl_request name;
+// Remember to define these static members in your corresponding .cpp file (e.g., rgl/lib/os/sys/ioctl.cpp).
+
+
+// Terminal defaults ->
+    IOCTL_REQUEST(tcgets2)
+    IOCTL_REQUEST(tcsets2)
+    IOCTL_REQUEST(tcsetsw2)
+    IOCTL_REQUEST(tcsetsf2)
+    IOCTL_REQUEST(tiocgptn) 
+    IOCTL_REQUEST(tiocsptlck) 
+    IOCTL_REQUEST(tiocgdev) 
+    IOCTL_REQUEST(tiocsig) 
+
+    IOCTL_REQUEST(tiocgpkt)
+    IOCTL_REQUEST(tiocgptlck)
+    IOCTL_REQUEST(tiocgexcl)
+    IOCTL_REQUEST(tiocgptpeer)
+
+    //static ioctl_request tiocgiso7816;
+    //static ioctl_request tiocsiso7816;
+//-------------------------
+    ]=])
+endif()
+
 
 if(RGL_STATIC_FLAGS)
     set(rgl_compile_rsp "${CMAKE_CURRENT_SOURCE_DIR}/includes/config/rgl_compile.rsp")
