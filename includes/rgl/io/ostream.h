@@ -21,7 +21,7 @@
 #pragma once
 
 #include "rgl/core/types.h"
-#include "rgl/os/unistd.h"
+#include "rgl/os/interfaces/file_descriptor.h"
 #include "config/rgl.h"
 
 namespace rgl {
@@ -57,9 +57,10 @@ namespace rgl {
         
     public:
         explicit ostream(sys::file_descriptor fd = 1);
-        virtual ~ostream();
+        virtual ~ostream() { flush_buffer(); }
 
         void flush_buffer();
+        sys::file_descriptor get_fd() const { return fd; }
 
         ostream& set_base(FormatFlag base);
         ostream& set_uppercase(bool uppercase);

@@ -20,6 +20,7 @@
 #define RGL_SYS_MMAN_H
 
 #include "rgl/core/types.h"
+#include "rgl/os/interfaces/file_descriptor.h"
 #include "config/rgl.h"
 
 namespace rgl::sys{
@@ -87,7 +88,7 @@ namespace rgl::sys{
 
 
 	RGL_SHARED void* mmap(void* addr, size_t length, prot p, map flags, 
-		int fd, off_t offset);
+		file_descriptor fd, off_t offset);
 
 	RGL_SHARED int munmap(void* addr, size_t length);
 }//namespace rgl::sys

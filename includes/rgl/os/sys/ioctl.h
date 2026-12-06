@@ -21,7 +21,7 @@
 
 #include "rgl/core/types.h"
 #include "rgl/core/traits.h"
-#include "rgl/os/internal/file_descriptor.h"
+#include "rgl/os/interfaces/file_descriptor.h"
 
 namespace rgl::sys {
 	namespace detail {

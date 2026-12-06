@@ -28,11 +28,10 @@ namespace rgl {
         bool file_is_open;
     public:
         ofstream() : ostream(-1), file_is_open(false) {}
-        explicit ofstream(rgl::string_view path);
-        explicit ofstream(const char* path);
+
+        ofstream(rgl::string_view path) { open(path); }
         ~ofstream() override;
 
-        void open(const char* path);
         void open(rgl::string_view path);
         void close();
         bool is_open() const;

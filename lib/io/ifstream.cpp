@@ -27,20 +27,6 @@
 
 using namespace rgl;
 
-ifstream::ifstream() : data_ptr(nullptr), file_size(0), cursor(0) {}
-
-ifstream::ifstream(const char* path) : data_ptr(nullptr), file_size(0), cursor(0) {
-    Open(path);
-}
-
-ifstream::ifstream(const string& path) : data_ptr(nullptr), file_size(0), cursor(0) {
-    Open(path);
-}
-
-ifstream::~ifstream() {
-    close();
-}
-
 ifstream::ifstream(ifstream&& other) noexcept 
     : data_ptr(other.data_ptr), file_size(other.file_size), cursor(other.cursor) {
     other.data_ptr = nullptr;
@@ -72,13 +58,12 @@ void ifstream::close() {
 }
 
 
-void ifstream::Open(const char* path) {
+void ifstream::open(string_view path) {
     close();
-
     if (!path) return;
 
-    int fd = sys::open(path, sys::file_f::wronly);
-    if (fd == -1) return;
+    auto fd = sys::open(path.c_str(), sys::file_f::rdonly);
+    if (!fd) return;
 
     sys::stat_ st;
     if (sys::fstat(fd, &st) == -1) {
@@ -100,22 +85,6 @@ void ifstream::Open(const char* path) {
     }
     sys::close(fd);
     cursor = 0;
-}
-
-void ifstream::Open(const string& path) {
-    Open(path.c_str());
-}
-
-char ifstream::peek() const { 
-    return (cursor < file_size && data_ptr) ? static_cast<const char*>(data_ptr)[cursor] : '\0'; 
-}
-
-void ifstream::advance() { 
-    if (cursor < file_size) cursor++; 
-}
-
-bool ifstream::isAtEnd() const { 
-    return cursor >= file_size; 
 }
 
 bool ifstream::is_open() const { 

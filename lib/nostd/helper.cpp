@@ -17,7 +17,7 @@
  * <https://www.gnu.org/licenses/>.
 */
 
-#include "rgl/os/internal/thread_control_block.h"
+#include "rgl/os/interfaces/thread_control_block.h"
 #include "rgl/os/sys/process.h"
 #include "rgl/os/sys/futex.h"
 #include "rgl/memory/thread/stack_global.h"

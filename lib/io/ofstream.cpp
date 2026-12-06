@@ -24,22 +24,6 @@
 
 using namespace rgl;
 
-ofstream::ofstream(rgl::string_view path) 
-    : ostream(sys::open(path.data(), sys::file_f::wronly | 
-        sys::file_f::creat | sys::file_f::trunc, sys::file_perm::owner_read | sys::file_perm::owner_write)) {}
-
-ofstream::ofstream(const char* path) 
-    : ostream(sys::open(path, sys::file_f::wronly | 
-        sys::file_f::creat | sys::file_f::trunc, sys::file_perm::owner_read | sys::file_perm::owner_write)) {}
-
-void ofstream::open(const char* path) {
-    if (file_is_open) {
-        sys::close(fd);
-    }
-    fd = sys::open(path, sys::file_f::wronly | sys::file_f::creat | sys::file_f::trunc, sys::file_perm::owner_read | sys::file_perm::owner_write);
-    file_is_open = fd;
-}
-
 void ofstream::open(string_view path) {
     if (file_is_open) {
         sys::close(fd);

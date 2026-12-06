@@ -281,8 +281,8 @@ namespace rgl {
         V& operator[](const K& key) {
             V* val = get(key);
             if (val) return *val;
-            insert(key, V());
-            return *get(key);
+            auto res = emplace(key, V());
+            return res.first->second;
         }
 
         V& at(const K& key){

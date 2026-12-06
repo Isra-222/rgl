@@ -1,7 +1,7 @@
 #pragma once
 
 #include "thread_local.h"
-#include "rgl/os/internal/thread_control_block.h"
+#include "rgl/os/interfaces/thread_control_block.h"
 
 namespace rgl::internal{
 	inline thread_cache& get_thread_cache(){

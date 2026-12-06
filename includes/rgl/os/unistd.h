@@ -20,7 +20,7 @@
 #define RGL_OS_UNISTD_H
 
 #include "rgl/core/types.h"
-#include "rgl/os/internal/file_descriptor.h"
+#include "rgl/os/interfaces/file_descriptor.h"
 
 namespace rgl::sys{
 	inline constexpr file_descriptor stdin(0);	

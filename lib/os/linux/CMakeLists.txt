@@ -8,6 +8,7 @@ add_rgl_library(rglOs
 	sys/process.cpp
 	sys/thread.cpp
 	sys/stat.cpp
+	sys/ioctl.cpp
 
 	#root
 	mutex.cpp

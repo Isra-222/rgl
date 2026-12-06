@@ -61,6 +61,9 @@ namespace rgl {
     };
     template<typename T> using remove_cv_t = typename remove_cv<T>::type;
 
+    template<typename T> struct remove_cvref { using type = typename remove_cv<typename remove_reference<T>::type>::type; };
+    template<typename T> using remove_cvref_t = typename remove_cvref<T>::type;
+
 
     template<typename B, typename D>
     struct is_base_of {
@@ -149,17 +152,11 @@ namespace rgl {
     using underlying_type_t = typename underlying_type<T>::type;
 
     template<typename T>
-    struct is_signed{
-        static constexpr bool value = (T(-1) < T(0));
-    };
-    template<typename T>
-    inline constexpr bool is_signed_v = is_signed<T>::value;
+    struct is_signed{ static constexpr bool value = (T(-1) < T(0)); };
+    template<typename T> inline constexpr bool is_signed_v = is_signed<T>::value;
 
     template<typename T>
-    struct is_unsigned{
-        static constexpr bool value = (T(0) < T(-1));
-    };
-    template<typename T>
-    inline constexpr bool is_unsigned_v = is_unsigned<T>::value;
+    struct is_unsigned{ static constexpr bool value = (T(0) < T(-1)); };
+    template<typename T> inline constexpr bool is_unsigned_v = is_unsigned<T>::value;
 
 }//namespace rgl

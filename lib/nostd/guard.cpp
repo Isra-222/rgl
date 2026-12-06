@@ -18,7 +18,7 @@
 */
 
 #include "rgl/core/error.h"
-#include "rgl/os/internal/thread_control_block.h"
+#include "rgl/os/interfaces/thread_control_block.h"
 
 extern "C" {
     void* __dso_handle = nullptr;

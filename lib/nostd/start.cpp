@@ -18,7 +18,7 @@
 */
 #include "rgl/core/types.h"
 #include "rgl/os/sys/process.h"
-#include "rgl/os/internal/thread_control_block.h"
+#include "rgl/os/interfaces/thread_control_block.h"
 #include "rgl/os/sys/thread.h"
 
 #include "config/rgl.h"

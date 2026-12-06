@@ -20,7 +20,7 @@
 #define RGL_OS_PTHREAD_H
 
 #include "rgl/core/types.h"
-#include "rgl/os/internal/thread_control_block.h"
+#include "rgl/os/interfaces/thread_control_block.h"
 #include "rgl/os/sys/signals.h"
 
 namespace rgl::sys{

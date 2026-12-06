@@ -21,8 +21,9 @@
 
 #pragma once
 
-#include "rgl/core/hash.h"
 #include "rgl/core/types.h"
+#include "rgl/core/utility/memory.h"
+
 #include "config/rgl.h"
 
 namespace rgl {
@@ -40,6 +41,8 @@ namespace rgl {
         constexpr string_view(const char (&str)[N]) noexcept : ptr(str), len(N - 1) {}
     
         const char* data() const { return ptr; }
+        const char* c_str() const { return ptr; }
+         
         size_t size() const { return len; }
         size_t length() const { return len; }
 

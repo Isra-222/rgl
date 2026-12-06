@@ -20,14 +20,14 @@
 
 
 RGL_SHARED void* rgl::sys::mmap(void* addr, size_t length, prot p, map flags, 
-	int fd, off_t offset){
+	file_descriptor fd, off_t offset){
 	int64_t ret;
 
 	register void*    __addr   __asm__("rdi") = addr;
   register size_t   __len    __asm__("rsi") = length;
   register int      __prot   __asm__("rdx") = static_cast<int>(p);
   register int      __flags  __asm__("r10") = static_cast<int>(flags);
-  register long     __fd     __asm__("r8")  = static_cast<long>(fd);
+  register long     __fd     __asm__("r8")  = static_cast<long>(fd.get());
   register off_t    __off    __asm__("r9")  = offset;
     
 	__asm__ volatile (

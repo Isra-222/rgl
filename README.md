@@ -27,7 +27,7 @@ This process generates `librgl.a` in `build/` and the required configuration hea
 ```bash
 clang++ @includes/config/rgl_compile.rsp @includes/config/rgl_link.rsp -Iincludes/ example.cpp build/librgl.a -o example
 
-.example
+./example
 
 ```
 
@@ -49,6 +49,23 @@ int main() {
 }
 
 ```
+
+Compilation Flags
+
+- __RGL_SHARED_BUILD__: Warning: not working yet.
+- __RGL_STATIC_FLAGS__: Generates static compiler/linker flags in `includes/config/`, ideal for compiling single files.
+- __RGL_BUILD_TESTS__: Builds the benchmark binarie.
+- __RGL_DEBUG__: Builds the library with debug symbols.
+
+Example:
+```Bash
+cmake -B build \
+  -DRGL_SHARED_BUILD=0 \
+  -DRGL_STATIC_FLAGS=0 \
+  -DRGL_BUILD_TESTS=1 \
+  -DRGL_DEBUG=1
+```
+
 
 ## Acknowledgments
 

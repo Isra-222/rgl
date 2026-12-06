@@ -19,7 +19,7 @@
 #include "rgl/core/utility/memory.h"
 #include "rgl/memory/new.h"
 #include "rgl/memory/rmalloc.h"
-#include "rgl/os/internal/thread_control_block.h"
+#include "rgl/os/interfaces/thread_control_block.h"
 #include "rgl/core/error.h"
 
 extern "C" {

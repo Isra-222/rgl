@@ -65,6 +65,6 @@ namespace rgl {
         istream& getline(rgl::string& str, char delim = '\n');
         
         constexpr explicit operator bool() const { return is_good; }
-        constexpr bool eof() const { return !is_good; }
+        constexpr bool isEof() const { return !is_good; }
     };
 }

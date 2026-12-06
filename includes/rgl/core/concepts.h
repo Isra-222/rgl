@@ -33,16 +33,16 @@ namespace rgl{
     concept satisfies = Trait<T>::value;
 
     template<typename T>
-    concept DefaultConstructible = is_default_constructible_v<T>;
+    concept defaultConstructible = is_default_constructible_v<T>;
 
     template<typename T>
-    concept SimpleType = is_simple_type<T>::value;
+    concept simpleType = is_simple_type<T>::value;
 
     template<typename To, typename From>
-    concept Castable = requires(From& f) {
+    concept castable = requires(From& f) {
         { isa<To>(f) } -> same_as<bool>; 
     };
 
     template<typename To, typename From>
-    concept DerivedFrom = is_base_of_v<From, To>;
+    concept derivedFrom = is_base_of_v<From, To>;
 }

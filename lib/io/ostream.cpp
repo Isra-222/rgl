@@ -28,9 +28,6 @@ using namespace rgl;
 
 ostream::ostream(sys::file_descriptor fd) : fd(fd) {}
 
-ostream::~ostream() { 
-    flush_buffer(); 
-}
 void ostream::buffer_char(char c) {
     if (pos >= BUFFER_SIZE) flush_buffer();
     

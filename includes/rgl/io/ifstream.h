@@ -22,19 +22,20 @@
 
 #include "config/rgl.h"
 #include "rgl/core/types.h"
+#include "rgl/string/string_view.h"
 
 namespace rgl {
     class string;
-
+    
     class RGL_SHARED ifstream final {
         void* data_ptr = nullptr;
         size_t file_size = 0;
         size_t cursor = 0;
     public:
-        explicit ifstream(const char* path);
-        explicit ifstream(const string& path);
-        ifstream();
-        ~ifstream();
+        ifstream() : data_ptr(nullptr), file_size(0), cursor(0) {}
+        ifstream(string_view path) { open(path); }
+
+        ~ifstream() { close(); }
 
         ifstream(const ifstream&) = delete;
         ifstream& operator=(const ifstream&) = delete;
@@ -43,11 +44,13 @@ namespace rgl {
         ifstream& operator=(ifstream&& other) noexcept;
 
         void close();
-        char peek() const;
-        void advance();
-        bool isAtEnd() const;
-        void Open(const char* path);
-        void Open(const string& path);
+
+        char peek() const { return (cursor < file_size && data_ptr) ? static_cast<const char*>(data_ptr)[cursor] : '\0'; }
+        void advance() {  if (cursor < file_size) cursor++; }
+        bool isAtEnd() const {  return cursor >= file_size;  }
+        
+        void open(string_view path);
+        
         bool is_open() const;
         const void* data() const { return data_ptr; }
         size_t size() const { return file_size; }

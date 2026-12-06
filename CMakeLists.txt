@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 4.4.3)
 project(rgl CXX ASM) # Regular Library
 
+set(CMAKE_CXX_STANDARD 20)
+
 # Esential flags
 set(rgl_comp_flags
     -fdiagnostics-color=always 
